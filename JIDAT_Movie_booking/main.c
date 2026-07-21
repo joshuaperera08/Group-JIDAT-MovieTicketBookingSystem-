@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
 
 #define SHOWS 6
 #define ROWS 5
@@ -9,7 +11,7 @@ void viewShowtimes();
 void viewViewSeatMaps(int show);
 void bookseat();
 void cancelSeat();
-void searchBookings();
+void searchBooking(char names[][30], int seats[], float prices[]);
 void revenueReport();
 float finalPrice(int row,int discount,int isGroup);
 float basePrice(int row);
@@ -66,8 +68,47 @@ void cancelSeat() {
 }
 
 
-void searchBooking() {
+void searchBooking(char names[][30], int seats[], float prices[]) {
+    char search[30];
+    int found;
+    int seatQuery;
 
+    while (1) {
+        found = 0;
+
+        printf("Enter name or seat number to search (or type 'exit' to quit): ");
+        fgets(search, sizeof(search), stdin);
+        search[strcspn(search, "\n")] = '\0';
+
+        if (strcasecmp(search, "exit") == 0) {
+            printf("Exiting search.\n");
+            break;
+        } else if (isdigit((unsigned char)search[0])) {
+            // search by seat number
+            seatQuery = atoi(search);
+            for (int i = 0; i < 5; i++) {
+                if (seats[i] == seatQuery) {
+                    printf("Found! Seat %d is booked by %s. Price paid: %.2f\n",
+                           seats[i], names[i], prices[i]);
+                    found = 1;
+                    break;
+                }
+            }
+        } else {
+            // search by name
+            for (int i = 0; i < 5; i++) {
+                if (strcasecmp(names[i], search) == 0) {
+                    printf("Found! %s is at seat number %d. Price paid: %.2f\n",
+                           names[i], seats[i], prices[i]);
+                    found = 1;
+                    break;
+                }
+            }
+        }
+
+        if (!found && strcasecmp(search, "exit") != 0)
+            printf("Booking not found.\n");
+    }
 }
 
 void revenueReport() {
@@ -77,7 +118,9 @@ void revenueReport() {
 int main() {
     int choice;
     int s, r, c;
-
+    char names[5][30] = {"Alice", "Bob", "Charlie Brown", "David Miller", "Emma"};
+    int seats[5] = {1, 2, 3, 4, 5};
+    float prices[5] = {500.00, 450.50, 600.00, 550.75, 500.00};
 
     for (s = 0; s < SHOWS; s++)
         for (r = 0; r < ROWS; r++)
@@ -122,7 +165,7 @@ int main() {
         } else if (choice == 4) {
             cancelSeat();
         } else if (choice == 5) {
-            searchBooking();
+            searchBooking(names, seats, prices);
         } else if (choice == 6) {
             revenueReport();
         } else if (choice == 7) {
@@ -135,3 +178,4 @@ int main() {
 
     return 0;
 }
+
