@@ -1,0 +1,7 @@
+# depslib dependency file v1.0
+1784646497 source:d:\sdfproject\group-jidat-movieticketbookingsystem-\jidat_movie_booking\main.c
+	<stdio.h>
+	<string.h>
+	<stdlib.h>
+	<ctype.h>
+
