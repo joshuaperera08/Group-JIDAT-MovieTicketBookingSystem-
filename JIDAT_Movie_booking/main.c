@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdlib.h>
 #include <ctype.h>
 
@@ -8,20 +9,21 @@
 #define COLS 10
 
 void viewShowtimes();
-void viewViewSeatMaps(int show);
-void bookseat();
+void viewSeatMap(int show);
+void bookSeat();
 void cancelSeat();
-void searchBooking(char names[][30], int seats[], float prices[]);
+void searchBooking();
 void revenueReport();
-float finalPrice(int row,int discount,int isGroup);
+float finalPrice(int row, int discount, int isGroup);
 float basePrice(int row);
+int selectOption();
+int selector;
 
 
-
-
-
-
-
+int selectOption(){
+    scanf("%d", &selector);
+    return selector;
+}
 
 char movieNames[SHOWS][30] = {
     "Inception 3PM", "Inception 6PM",
@@ -52,10 +54,42 @@ float finalPrice(int row, int discount, int isGroup) {
 
 void viewShowtimes() {
 
+    printf("\nThe following shows are available for screening\n\n");
+    for (int i = 0; i < SHOWS; i++)
+        {printf("%d. %s\n", i+1, movieNames[i]);}
+
+
 }
 
 void viewSeatMap(int show) {
 
+    int r, c;
+
+    printf("\n%s\n\n", movieNames[show]);
+
+    printf("     ");
+    for (c = 0; c < COLS; c++)
+        printf("%3d", c + 1);
+    printf("\n");
+
+    for (r = 0; r < ROWS; r++)
+    {
+        printf("  %c  ", 'A' + r);
+
+        for (c = 0; c < COLS; c++)
+            printf("  %c", booked[show][r][c] ? 'X' : '.');
+
+        if (r <= 1)
+            printf("   Regular (Rs 500)");
+        else if (r <= 3)
+            printf("   Premium (Rs 750)");
+        else
+            printf("   VIP     (Rs 1000)");
+
+        printf("\n");
+    }
+
+    printf("\n  . = free    X = booked\n");
 }
 
 void bookSeat()
@@ -80,10 +114,12 @@ void bookSeat()
         return;
     }
 
-    printf("Row (1-5): ");
+    viewSeatMap(show);
+
+    printf("\nRow (A-E): ");
     scanf("%d",&row);
 
-    printf("Seat (1-10): ");
+    printf("\nSeat (1-10): ");
     scanf("%d",&col);
 
     row--;
@@ -194,45 +230,63 @@ void cancelSeat()
 
 
 
-void searchBooking(char names[][30], int seats[], float prices[]) {
+void searchBooking() {
     char search[30];
+    char seatLabel[10];
     int found;
-    int seatQuery;
+    int s, r, c;
+
+    while (getchar() != '\n');
 
     while (1) {
         found = 0;
 
-        printf("Enter name or seat number to search (or type 'exit' to quit): ");
+        printf("\nEnter customer name or seat (e.g. C4), or type 'exit' to quit: ");
         fgets(search, sizeof(search), stdin);
         search[strcspn(search, "\n")] = '\0';
 
         if (strcasecmp(search, "exit") == 0) {
             printf("Exiting search.\n");
             break;
-        } else if (isdigit((unsigned char)search[0])) {
-            // search by seat number
-            seatQuery = atoi(search);
-            for (int i = 0; i < 5; i++) {
-                if (seats[i] == seatQuery) {
-                    printf("Found! Seat %d is booked by %s. Price paid: %.2f\n",
-                           seats[i], names[i], prices[i]);
+        }
+
+        if (isalpha((unsigned char)search[0]) && isdigit((unsigned char)search[1])) {
+            /* looks like a seat label: letter followed by number */
+            r = toupper((unsigned char)search[0]) - 'A';
+            c = atoi(search + 1) - 1;
+
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS) {
+                printf("Seat out of range.\n");
+                continue;
+            }
+
+            for (s = 0; s < SHOWS; s++) {
+                if (booked[s][r][c]) {
+                    printf("Found! Seat %c%d in %s is booked by %s. Price paid: Rs %.2f\n",
+                           'A' + r, c + 1, movieNames[s],
+                           names[s][r][c], prices[s][r][c]);
                     found = 1;
-                    break;
                 }
             }
         } else {
-            // search by name
-            for (int i = 0; i < 5; i++) {
-                if (strcasecmp(names[i], search) == 0) {
-                    printf("Found! %s is at seat number %d. Price paid: %.2f\n",
-                           names[i], seats[i], prices[i]);
-                    found = 1;
-                    break;
+            /* search by customer name across every show and seat */
+            for (s = 0; s < SHOWS; s++) {
+                for (r = 0; r < ROWS; r++) {
+                    for (c = 0; c < COLS; c++) {
+                        if (booked[s][r][c] &&
+                            strcasecmp(names[s][r][c], search) == 0) {
+                            sprintf(seatLabel, "%c%d", 'A' + r, c + 1);
+                            printf("Found! %s has seat %s in %s. Price paid: Rs %.2f\n",
+                                   names[s][r][c], seatLabel, movieNames[s],
+                                   prices[s][r][c]);
+                            found = 1;
+                        }
+                    }
                 }
             }
         }
 
-        if (!found && strcasecmp(search, "exit") != 0)
+        if (!found)
             printf("Booking not found.\n");
     }
 }
@@ -244,9 +298,6 @@ void revenueReport() {
 int main() {
     int choice;
     int s, r, c;
-    char names[5][30] = {"Alice", "Bob", "Charlie Brown", "David Miller", "Emma"};
-    int seats[5] = {1, 2, 3, 4, 5};
-    float prices[5] = {500.00, 450.50, 600.00, 550.75, 500.00};
 
     for (s = 0; s < SHOWS; s++)
         for (r = 0; r < ROWS; r++)
@@ -272,10 +323,23 @@ int main() {
 
         if (choice == 1) {
             viewShowtimes();
+            printf("\n\n1. Go to main menu\n");
+            printf("2. Exit\n");
+
+            selectOption();
+
+            if (selector == 1){
+                continue;
+            } else if (selector == 2){
+                break;
+            } else {
+                printf("Invalid character, going back to main menu");
+            }
+
         } else if (choice == 2) {
             int show;
             viewShowtimes();
-            printf("Choose showtime (1-%d): ", SHOWS);
+            printf("\nChoose showtime (1-%d): ", SHOWS);
             if (scanf("%d", &show) != 1) {
                 while (getchar() != '\n');
                 printf("Invalid input.\n");
@@ -291,7 +355,7 @@ int main() {
         } else if (choice == 4) {
             cancelSeat();
         } else if (choice == 5) {
-            searchBooking(names, seats, prices);
+            searchBooking();
         } else if (choice == 6) {
             revenueReport();
         } else if (choice == 7) {
@@ -304,4 +368,3 @@ int main() {
 
     return 0;
 }
-
