@@ -58,14 +58,140 @@ void viewSeatMap(int show) {
 
 }
 
+void bookSeat()
+{
+    int show,row,col;
+    int discount;
+    int group;
+    int i;
+    char name[30];
+    float revenue[SHOWS]={0};
 
-void bookSeat() {
+    viewShowtimes();
+
+    printf("Choose show : ");
+    scanf("%d",&show);
+
+    show--;
+
+    if(show<0 || show>=SHOWS)
+    {
+        printf("Invalid show.\n");
+        return;
+    }
+
+    printf("Row (1-5): ");
+    scanf("%d",&row);
+
+    printf("Seat (1-10): ");
+    scanf("%d",&col);
+
+    row--;
+    col--;
+
+    if(row<0 || row>=ROWS ||  col<0 || col>=COLS)
+    {
+        printf("Invalid seat.\n");
+        return;
+    }
+
+    if(booked[show][row][col]==1)
+    {
+        printf("Seat already booked.\n");
+        return;
+    }
+
+    printf("Customer Name : ");
+    scanf(" %[^\n]",name);
+
+    printf("Discount\n");
+    printf("0-Regular\n");
+    printf("1-Student\n");
+    printf("2-Senior\n");
+
+    scanf("%d",&discount);
+    if(discount<0 || discount>2)
+    {
+    printf("Invalid discount type.\n");
+    return;
+    }
+
+    printf("Group booking? (1=Yes 0=No): ");
+    scanf("%d",&group);
+    if(group!=0 && group!=1)
+    {
+    printf("Invalid choice.\n");
+    return;
+    }
+
+    booked[show][row][col]=1;
+
+    for(i=0;name[i]!='\0';i++)
+        names[show][row][col][i]=name[i];
+
+    names[show][row][col][i]='\0';
+
+    prices[show][row][col]=finalPrice(row,discount,group);
+
+    revenue[show]+=prices[show][row][col];
+
+    printf("\nBooking Successful\n");
+
+    printf("Movie : %s\n",movieNames[show]);
+
+    printf("Seat : %c%d\n",'A'+row,col+1);
+
+    printf("Amount : Rs %.2f\n",prices[show][row][col]);
 
 }
 
-void cancelSeat() {
+void cancelSeat()
+ {
+    int show,row,col;
+    float revenue[SHOWS] = {0};
 
+    viewShowtimes();
+
+    printf("Choose show : ");
+    scanf("%d",&show);
+
+    show--;
+
+    printf("Row (1-5): ");
+    scanf("%d",&row);
+
+    printf("Seat (1-10): ");
+    scanf("%d",&col);
+
+    row--;
+    col--;
+
+    if(show<0 || show>=SHOWS ||
+       row<0 || row>=ROWS ||
+       col<0 || col>=COLS)
+    {
+        printf("Invalid Seat.\n");
+        return;
+    }
+
+    if(booked[show][row][col]==0)
+    {
+        printf("Seat is not booked.\n");
+        return;
+    }
+    printf("Cancelling booking for %s\n", names[show][row][col]);
+
+    revenue[show]-= prices[show][row][col];
+
+    prices[show][row][col]=0;
+
+    booked[show][row][col]=0;
+
+    names[show][row][col][0]='\0';
+
+    printf("Booking cancelled Successfully.\n");
 }
+
 
 
 void searchBooking(char names[][30], int seats[], float prices[]) {
