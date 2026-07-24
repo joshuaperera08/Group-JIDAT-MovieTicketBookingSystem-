@@ -47,13 +47,26 @@ float prices[SHOWS][ROWS][COLS];
 
 
 float basePrice(int row) {
-
-    return 0;
+    if(row<=1)
+        return 500;
+    else if(row<=3)
+        return 750;
+    else
+        return 1000;
 }
 
 float finalPrice(int row, int discount, int isGroup) {
+    float base = basePrice(row);
+    float price = base;
 
-    return 0;
+    if(discount == 1)
+        price = price - base * 0.10;
+    else if(discount == 2)
+        price = price - base * 0.20;
+
+    if (isGroup == 1)
+        price = price - base * 0.10;
+    return price;
 }
 
 
@@ -297,7 +310,41 @@ void searchBooking() {
 }
 
 void revenueReport() {
+    int s, r, c;
+    int tickets;
+    int grandTickets = 0;
+    float showTotal;
+    float grandTotal = 0;
 
+    printf("\n===== REVENUE REPORT =====\n\n");
+
+    for (s = 0; s < SHOWS; s++)
+    {
+        tickets = 0;
+        showTotal = 0;
+
+        for (r = 0; r < ROWS; r++)
+        {
+            for (c = 0; c < COLS; c++)
+            {
+                if (booked[s][r][c] == 1)
+                {
+                    tickets++;
+                    showTotal += prices[s][r][c];
+                }
+            }
+        }
+
+        printf("%-20s  Tickets sold: %2d   Revenue: Rs %.2f\n",
+               movieNames[s], tickets, showTotal);
+
+        grandTickets += tickets;
+        grandTotal += showTotal;
+    }
+
+    printf("\n--------------------------------------------------\n");
+    printf("TOTAL                 Tickets sold: %2d   Revenue: Rs %.2f\n",
+           grandTickets, grandTotal);
 }
 
 int main() {
