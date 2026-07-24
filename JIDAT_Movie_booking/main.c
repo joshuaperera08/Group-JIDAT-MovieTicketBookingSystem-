@@ -47,13 +47,26 @@ float prices[SHOWS][ROWS][COLS];
 
 
 float basePrice(int row) {
-
-    return 0;
+    if(row<=1)
+        return 500;
+    else if(row<=3)
+        return 750;
+    else
+        return 1000;
 }
 
 float finalPrice(int row, int discount, int isGroup) {
+    float base = basePrice(row);
+    float price = base;
 
-    return 0;
+    if(discount == 1)
+        price = price - base * 0.10;
+    else if(discount == 2)
+        price = price - base * 0.20;
+
+    if (isGroup == 1)
+        price = price - base * 0.10;
+    return price;
 }
 
 
