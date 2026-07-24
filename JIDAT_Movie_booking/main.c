@@ -116,7 +116,7 @@ void bookSeat()
 
     viewSeatMap(show);
 
-    printf("\nRow (A-E): ");
+    printf("\nRow (1-5): ");
     scanf("%d",&row);
 
     printf("\nSeat (1-10): ");
