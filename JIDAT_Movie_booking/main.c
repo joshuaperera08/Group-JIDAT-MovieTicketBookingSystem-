@@ -7,6 +7,11 @@
 #define SHOWS 6
 #define ROWS 5
 #define COLS 10
+#define RED     "\x1b[31m"
+#define GREEN   "\x1b[32m"
+#define YELLOW  "\x1b[33m"
+#define BLUE    "\x1b[34m"
+#define RESET   "\x1b[0m"
 
 void viewShowtimes();
 void viewSeatMap(int show);
@@ -54,7 +59,7 @@ float finalPrice(int row, int discount, int isGroup) {
 
 void viewShowtimes() {
 
-    printf("\nThe following shows are available for screening\n\n");
+    printf(GREEN "\nThe following shows are available for screening\n\n"   RESET);
     for (int i = 0; i < SHOWS; i++)
         {printf("%d. %s\n", i+1, movieNames[i]);}
 
@@ -103,7 +108,7 @@ void bookSeat()
 
     viewShowtimes();
 
-    printf("Choose show : ");
+    printf(YELLOW "\nChoose Show: " RESET);
     scanf("%d",&show);
 
     show--;
@@ -305,7 +310,7 @@ int main() {
                 booked[s][r][c] = 0;
 
     do {
-        printf("\n===== MOVIE BOOKING SYSTEM =====\n");
+        printf(YELLOW "\n===== MOVIE BOOKING SYSTEM =====\n" RESET);
         printf("1. View Showtimes\n");
         printf("2. View Seat Map\n");
         printf("3. Book a Seat\n");
@@ -313,7 +318,7 @@ int main() {
         printf("5. Search Booking\n");
         printf("6. Revenue Report\n");
         printf("7. Exit\n");
-        printf("Enter choice: ");
+        printf(YELLOW "\nEnter choice: " RESET);
 
         if (scanf("%d", &choice) != 1) {
             while (getchar() != '\n');
