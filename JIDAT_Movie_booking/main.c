@@ -117,6 +117,7 @@ void viewSeatMap(int show) {
     printf("\n  . = free    X = booked\n");
 }
 
+
 void bookSeat() {
     int show, numSeats, row, col;
     int discount;
@@ -173,21 +174,28 @@ void bookSeat() {
     }
 
     float totalTransactionCost = 0.0f;
+    int seatsBooked = 0;
 
     for (int k = 0; k < numSeats; k++) {
         printf("\n--- Seat %d of %d ---\n", k + 1, numSeats);
-        printf("Row (1-5): ");
+        printf("Row (1-5, or 0 to stop booking): ");
+
         if (scanf("%d", &row) != 1) {
             while (getchar() != '\n');
-            printf("Invalid input.\n");
+            printf("Invalid input. Try again.\n");
             k--;
             continue;
+        }
+
+        if (row == 0) {
+            printf("Stopping booking.\n");
+            break;
         }
 
         printf("Seat (1-10): ");
         if (scanf("%d", &col) != 1) {
             while (getchar() != '\n');
-            printf("Invalid input.\n");
+            printf("Invalid input. Try again.\n");
             k--;
             continue;
         }
@@ -216,15 +224,21 @@ void bookSeat() {
 
         prices[show][row][col] = finalPrice(row, discount, isGroup);
         totalTransactionCost += prices[show][row][col];
+        seatsBooked++;
 
         printf("Booked %c%d - Price: Rs %.2f\n", 'A' + row, col + 1, prices[show][row][col]);
     }
 
-    printf("\nBooking Successful!\n");
-    printf("Movie       : %s\n", movieNames[show]);
-    printf("Total Price : Rs %.2f\n", totalTransactionCost);
-}
+    if (seatsBooked == 0) {
+        printf("\nNo seats were booked.\n");
+        return;
+    }
 
+    printf("\nBooking Successful!\n");
+    printf("Movie        : %s\n", movieNames[show]);
+    printf("Seats booked : %d\n", seatsBooked);
+    printf("Total Price  : Rs %.2f\n", totalTransactionCost);
+}
 void cancelSeat() {
     int show, row, col;
 
