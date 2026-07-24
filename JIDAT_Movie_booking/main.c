@@ -53,33 +53,21 @@ int caseInsensitiveCompare(const char *s1, const char *s2) {
     return *s1 == *s2;
 }
 
+/* --- PRICING MODULE --- */
+/* Returns the base ticket price for a given row index.
+   Rows A-B (0-1) = Regular, C-D (2-3) = Premium, E (4) = VIP. */
 float basePrice(int row) {
-    if (row <= 1) {
-        return 500.0f;
-    } else if (row <= 3) {
-        return 750.0f;
-    } else {
-        return 1000.0f;
-    }
+
+    return 0;
 }
 
+/* Applies the category discount (0 = Regular, 1 = Student, 2 = Senior)
+   and the group discount to the base price. */
 float finalPrice(int row, int discount, int isGroup) {
-    float price = basePrice(row);
-    float discountPercent = 0.0f;
 
-    if (discount == 1) {
-        discountPercent += 0.10f;
-    } else if (discount == 2) {
-        discountPercent += 0.20f;
-    }
-
-    if (isGroup) {
-        discountPercent += 0.10f;
-    }
-
-    price = price * (1.0f - discountPercent);
-    return price;
+    return 0;
 }
+/* --- END PRICING MODULE --- */
 
 void viewShowtimes() {
     printf(GREEN "\nThe following shows are available for screening\n\n" RESET);
@@ -116,7 +104,6 @@ void viewSeatMap(int show) {
 
     printf("\n  . = free    X = booked\n");
 }
-
 
 void bookSeat() {
     int show, numSeats, row, col;
@@ -239,6 +226,7 @@ void bookSeat() {
     printf("Seats booked : %d\n", seatsBooked);
     printf("Total Price  : Rs %.2f\n", totalTransactionCost);
 }
+
 void cancelSeat() {
     int show, row, col;
 
